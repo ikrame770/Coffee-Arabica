@@ -130,7 +130,7 @@ jobs:
           file: ./frontend/Dockerfile
           push: true
           build-args: |
-            REACT_APP_API_URL=http://localhost:8081
+            REACT_APP_API_URL=
           tags: |
             halimaah/coffee-arabica-frontend:latest
             halimaah/coffee-arabica-frontend:sha-${{ github.sha }}              
