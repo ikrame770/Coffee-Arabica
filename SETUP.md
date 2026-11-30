@@ -288,6 +288,15 @@ MySQL is exposed on port 3307 of your machine.
 
 Keep `REACT_APP_API_URL` empty in the root `.env` file. The frontend then sends requests to `/api` on the address used to open the site, and Nginx forwards them to the backend. If you change this value, rebuild with `docker compose up --build`.
 
+**Production (VM):** `docker-compose.yml` builds the app from the source code and is used for local development. `docker-compose.prod.yml` downloads the images from Docker Hub and is meant for the VM. With the same `.env` settings, run:
+
+```bash
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d --no-build
+```
+
+Keep `SERVER_PORT=8081`, because Nginx forwards requests to that port. By default, the `latest` images are used. To run a specific version, set `IMAGE_TAG` in `.env` to a published tag (`sha-<full commit hash>`), then run both commands again.
+
 
 
 # 8. Troubleshooting

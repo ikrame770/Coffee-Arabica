@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Frontend Jest tests for the cart and checkout flow (`frontend/src/pages/Menu.test.js`): product loading, category filters, cart quantities and total, and order submission.
 - Test helper `frontend/src/testUtils.js` that mocks the backend API (`fetch`) in tests.
 - Frontend Jest tests for the order status and admin screens: `Orders.test.js` (status and payment updates, order details), `Admin.test.js` (add, edit and delete products), `AdminDashboard.test.js` (stats, charts data, auto-refresh) and `App.test.js` (protected admin routes).
+- `docker-compose.prod.yml` to run the app on the VM using the Docker Hub images. Only the frontend publishes a port (3000). `IMAGE_TAG` selects the image version.
 
 ### Changed
 
