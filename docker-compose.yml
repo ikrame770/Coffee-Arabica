@@ -48,7 +48,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        REACT_APP_API_URL: ${REACT_APP_API_URL:-http://localhost:8081}
+        REACT_APP_API_URL: ${REACT_APP_API_URL-}
     container_name: coffee-frontend
     restart: unless-stopped
     ports:

@@ -286,6 +286,8 @@ Docker Desktop is required and must be running. This option starts MySQL, the ba
 
 MySQL is exposed on port 3307 of your machine.
 
+Keep `REACT_APP_API_URL` empty in the root `.env` file. The frontend then sends requests to `/api` on the address used to open the site, and Nginx forwards them to the backend. If you change this value, rebuild with `docker compose up --build`.
+
 
 
 # 8. Troubleshooting

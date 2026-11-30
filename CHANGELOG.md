@@ -20,6 +20,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `frontend/src/setupTests.js` now adds a `TextEncoder`/`TextDecoder` polyfill required by React Router v7 under Jest.
 - `frontend/package.json` maps `react-router-dom` and `react-router/dom` for Jest (`jest.moduleNameMapper`), because the bundled Jest 27 cannot resolve React Router v7's package entry points.
+- With Docker, the frontend now calls the backend through the Nginx `/api` proxy instead of a fixed `localhost:8081` address. The CI frontend image and the Compose default use an empty `REACT_APP_API_URL`.
+- The menu page now uses the same API address setting as the rest of the app.
+- Nginx now keeps the port number in the `Host` header it forwards to the backend.
 
 ## [1.1.0] - 2026-11-02
 

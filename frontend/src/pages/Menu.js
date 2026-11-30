@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { API_URL } from '../auth';
 
 function Menu() {
   const [products, setProducts] = useState([]);
@@ -35,7 +36,7 @@ function Menu() {
 
   const loadProducts = async () => {
     try {
-      const res = await fetch('http://localhost:8081/api/products/available');
+      const res = await fetch(`${API_URL}/products/available`);
       if (!res.ok) throw new Error('Erreur chargement');
       const data = await res.json();
       setProducts(data);
@@ -96,7 +97,7 @@ function Menu() {
     };
 
     try {
-      const res = await fetch('http://localhost:8081/api/orders', {
+      const res = await fetch(`${API_URL}/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(order)

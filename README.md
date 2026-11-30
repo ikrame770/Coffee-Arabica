@@ -170,7 +170,7 @@ The login page sends the credentials to `GET /api/auth/me` (HTTP Basic). On succ
 
 The application uses environment variables to make local configuration easier.
 
-- `.env.example` (project root): used by Docker Compose. Contains the database settings (`DB_*`), the initial administrator account (`ADMIN_*`) and the frontend API URL.
+- `.env.example` (project root): used by Docker Compose. Contains the database settings (`DB_*`), the initial administrator account (`ADMIN_*`) and the frontend API URL (left empty to use the Nginx `/api` proxy).
 - `backend/.env.example`: Backend and database configuration template (when running without Docker).
 - `frontend/.env.example`: Frontend API URL configuration template.
 
