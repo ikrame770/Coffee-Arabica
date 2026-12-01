@@ -4,7 +4,7 @@ Provisions the Azure resources for the Coffee Arabica app (free-tier friendly):
 
 - Resource group, virtual network and subnet
 - Static public IP
-- Network security group (SSH from your IP only, ports 3000 and 8081 open)
+- Network security group (SSH from your IP only, port 3000 open; the backend and MySQL are not exposed)
 - Network interface
 - Ubuntu 24.04 Linux VM (`Standard_B1s`, 64 GB Premium SSD) with Docker installed through `cloud-init.yaml`
 
@@ -46,7 +46,7 @@ Apply only when the plan looks right:
 terraform apply tfplan
 ```
 
-Outputs (public IP, SSH command, URLs) are shown after `apply`, or again with `terraform output`.
+Outputs (public IP, SSH command, website URL) are shown after `apply`, or again with `terraform output`.
 
 Remove everything to avoid costs:
 

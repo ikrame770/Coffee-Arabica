@@ -59,18 +59,8 @@ resource "azurerm_network_security_group" "nsg" {
     destination_address_prefix = "*"
   }
 
-  security_rule {
-    name                       = "allow-backend-api"
-    priority                   = 120
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_port_range          = "*"
-    destination_port_range     = "8081"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
-  }
-  # MySQL (3307) is intentionally NOT exposed: only the containers talk to it.
+  # The backend (8081) and MySQL are intentionally NOT exposed: only the containers
+  # talk to them. The frontend (Nginx, port 3000) forwards /api requests to the backend.
 }
 
 resource "azurerm_network_interface" "nic" {

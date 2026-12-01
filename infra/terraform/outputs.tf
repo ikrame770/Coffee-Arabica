@@ -9,9 +9,6 @@ output "ssh_command" {
 }
 
 output "frontend_url" {
-  value = "http://${azurerm_public_ip.pip.ip_address}:3000"
-}
-
-output "backend_url" {
-  value = "http://${azurerm_public_ip.pip.ip_address}:8081"
+  description = "URL of the website. The API is reached through it at /api."
+  value       = "http://${azurerm_public_ip.pip.ip_address}:3000"
 }
