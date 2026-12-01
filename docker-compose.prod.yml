@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: coffee-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-coffee_db}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Configure DB_ROOT_PASSWORD dans .env}
+      MYSQL_USER: ${DB_USERNAME:-coffee_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Configure DB_PASSWORD dans .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - coffee-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  backend:
+    image: halimaah/coffee-arabica-backend:${IMAGE_TAG:-latest}
+    container_name: coffee-backend
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: ${SERVER_PORT:-8081}
+      DB_URL: jdbc:mysql://db:3306/${DB_NAME:-coffee_db}?createDatabaseIfNotExist=true
+      DB_USERNAME: ${DB_USERNAME:-coffee_user}
+      DB_PASSWORD: ${DB_PASSWORD:?Configure DB_PASSWORD dans .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?Configure ADMIN_USERNAME dans .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Configure ADMIN_PASSWORD dans .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Configure ADMIN_EMAIL dans .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - coffee-network
+
+  frontend:
+    image: halimaah/coffee-arabica-frontend:${IMAGE_TAG:-latest}
+    container_name: coffee-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - coffee-network
+
+volumes:
+  mysql_data:
+
+networks:
+  coffee-network:
+    driver: bridge

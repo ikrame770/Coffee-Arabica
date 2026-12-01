@@ -33,7 +33,7 @@ flowchart LR
     vm --- disk
 ```
 
-Provisioned by Terraform (`infra/terraform/`). The containers are started with Docker Compose from `docker-compose.yml`.
+Provisioned by Terraform (`infra/terraform/`). On the VM, the containers will be started with Docker Compose from `docker-compose.prod.yml`, which downloads the images from Docker Hub (`docker-compose.yml` is for local development). With the production file, only port 3000 is served: ports 8081 and 3306 are not published. The Azure firewall rule still allows 8081 until Terraform is changed, so the diagram and tables below still show it.
 
 ## Azure services used
 
