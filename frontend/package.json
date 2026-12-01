@@ -19,7 +19,8 @@
   },
   "overrides": {
     "nth-check": "^2.0.1",
-    "underscore": "^1.13.8"
+    "underscore": "^1.13.8",
+    "cross-spawn": "^7.1.0"
   },
   "scripts": {
     "start": "react-scripts start",
