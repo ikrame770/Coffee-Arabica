@@ -118,12 +118,9 @@ body {
   color: var(--coffee-brown);
 }
 
-.logo-title::before {
-  content: 'Coffee ';
-}
 
 .logo-title::after {
-  content: ' ♥ Love';
+  content: ' ♥';
   color: var(--pink-love);
 }
 

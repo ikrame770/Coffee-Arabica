@@ -2,22 +2,56 @@
 
 How to deploy BrewFlow on the Azure VM. It contains no real secrets: never commit them.
 
+For a first deployment, follow the [manual steps](#manual-deployment), then [set up automatic deployment](#set-up-automatic-deployment). See [ARCHITECTURE.md](ARCHITECTURE.md) for the Azure resources.
+
 ## Automatic deployment (CD)
 
-`.github/workflows/cd.yml` runs after the CI pipeline succeeds on `main`. It copies `docker-compose.prod.yml` to the VM, starts the images tagged with that commit and checks that the website and API respond.
+`.github/workflows/cd.yml` runs after the CI pipeline succeeds for a push to `main`. It copies `docker-compose.prod.yml` to the VM, starts the images tagged with that commit and checks that the website and API respond. Pull requests are not deployed.
 
-It needs:
+It needs the VM running, with its `.env` file already created (manual steps 1 to 4), and the setup below.
 
-- the VM running, with its `.env` file already created (manual steps 1 to 4 below)
-- the GitHub secrets `VM_HOST`, `VM_USER`, `VM_SSH_KEY` and `VM_KNOWN_HOSTS` (see [SECRETS.md](SECRETS.md))
+### Set up automatic deployment
 
-Get the value of `VM_KNOWN_HOSTS` from a computer that has already connected to the VM:
+Run these in PowerShell on your computer. Replace `<IP>` with the VM's public IP.
 
-```powershell
-ssh-keygen -F <IP> | Set-Clipboard
-```
+1. Create a key used only for deployment, with an empty passphrase:
 
-If the VM is recreated, add the deployment public key to it again and update `VM_HOST` and `VM_KNOWN_HOSTS`.
+   ```powershell
+   ssh-keygen -t ed25519 -f "$HOME\.ssh\coffee_deploy" -C "github-deploy"
+   ```
+
+2. Add the public key to the VM:
+
+   ```powershell
+   az vm user update -g rg-coffee-arabica -n vm-coffee-arabica -u azureuser --ssh-key-value "$HOME\.ssh\coffee_deploy.pub"
+   ```
+
+3. Test it. The command must print `azureuser`:
+
+   ```powershell
+   ssh -i "$HOME\.ssh\coffee_deploy" -o IdentitiesOnly=yes azureuser@<IP> whoami
+   ```
+
+4. In GitHub, under **Settings > Secrets and variables > Actions**, add:
+
+   | Secret | Value |
+   | --- | --- |
+   | `VM_HOST` | Public IP of the VM |
+   | `VM_USER` | `azureuser` |
+   | `VM_SSH_KEY` | Content of the private key file `coffee_deploy` |
+   | `VM_KNOWN_HOSTS` | The VM's host key (command below) |
+
+   ```powershell
+   ssh-keygen -F <IP> | Set-Clipboard
+   ```
+
+Publishing the images also needs `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. See [SECRETS.md](SECRETS.md). Never commit the private key.
+
+If the VM is recreated, repeat steps 2 to 4 and update `VM_HOST` and `VM_KNOWN_HOSTS`.
+
+### Check a deployment
+
+In the GitHub **Actions** tab, open **CD pipeline**. A green check means the website and API responded.
 
 ## Manual deployment
 
@@ -115,7 +149,32 @@ If `docker-compose.prod.yml` changed, copy it again first (step 2).
 
 To run a specific version, add `IMAGE_TAG=sha-<full commit SHA>` to `.env`, then run the two commands above.
 
-## Troubleshooting (on the VM)
+## Roll back
+
+There is no automatic rollback. To return to an earlier version, on the VM add this line to `.env`, using the full SHA of a commit on `main` whose images were published:
+
+```
+IMAGE_TAG=sha-<full commit SHA>
+```
+
+```bash
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+```
+
+Then repeat the checks in step 6. The next automatic deployment replaces this version, so also revert the faulty change on `main`. Remove the `IMAGE_TAG` line once the fix is deployed.
+
+## Troubleshooting
+
+If the **CD pipeline** run fails, open it and find the failed step:
+
+| Failed step | Check |
+| --- | --- |
+| copy the Compose file | The VM is running, and `VM_HOST`, `VM_USER`, `VM_SSH_KEY` and `VM_KNOWN_HOSTS` are correct |
+| pull images and restart the app | `.env` exists on the VM and has every required value |
+| check that the website and API respond | The container logs (commands below) |
+
+On the VM:
 
 ```bash
 docker compose -f docker-compose.prod.yml ps

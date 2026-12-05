@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `docs/AZURE_ACCOUNT_SETUP.md`: Azure account and tooling steps required before the first `terraform apply`.
 - `docs/ARCHITECTURE.md`: Azure architecture diagram (Mermaid), services used, containers and NSG rules.
 - `docs/DEPLOYMENT.md`: deployment guide with the manual deployment steps.
+- `docs/CD.md`: the deployment steps taken and how the CD pipeline works.
 - Automatic deployment (`.github/workflows/cd.yml`): after CI succeeds on `main`, the new images are deployed to the Azure VM and the website and API are checked.
 - Terraform ignore rules in `.gitignore` (state files, `*.tfvars`, `.terraform/`, plan files).
 - Frontend Jest tests for the cart and checkout flow (`frontend/src/pages/Menu.test.js`): product loading, category filters, cart quantities and total, and order submission.
