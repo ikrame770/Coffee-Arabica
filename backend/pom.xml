@@ -16,7 +16,7 @@
     <artifactId>coffee</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>coffee</name>
-    <description>Coffee Arabica Backend</description>
+    <description>BrewFlow Backend</description>
 
     <properties>
         <java.version>21</java.version>

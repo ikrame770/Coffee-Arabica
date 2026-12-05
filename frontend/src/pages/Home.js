@@ -7,7 +7,7 @@ function Home() {
       {/* HERO SECTION - Comme Image 3 */}
       <section className="hero">
         <h1 className="hero-title">
-           Café Arabica Love <br></br>
+           BrewFlow <br></br>
           All You Need is <span className="love-text">Love</span> and Coffee
         </h1>
         <p className="hero-tagline">
@@ -58,7 +58,7 @@ function Home() {
         <div className="story-content">
           <h2 className="story-title">Notre Histoire</h2>
           <p className="story-text">
-            Bienvenue chez Arabica ♥ Love, un lieu où la passion du café
+            Bienvenue chez BrewFlow, un lieu où la passion du café
             rencontre l'art de la pâtisserie. Depuis notre ouverture, nous nous
             efforçons de créer un espace où chaque visiteur se sent chez soi.
           </p>

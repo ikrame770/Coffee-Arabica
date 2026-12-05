@@ -1,6 +1,6 @@
 # Secrets structure (Azure deployment)
 
-This document lists the secrets and settings needed to build and deploy Coffee-Arabica on Azure, and where each one is stored. It contains names only, never real values.
+This document lists the secrets and settings needed to build and deploy BrewFlow on Azure, and where each one is stored. It contains names only, never real values.
 
 ## GitHub Actions secrets: CI
 

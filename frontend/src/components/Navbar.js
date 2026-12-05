@@ -16,7 +16,7 @@ function Navbar({ isAdmin, setIsAdmin }) {
     <nav className="navbar">
       <div className="navbar-container">
         <Link to="/" className="navbar-logo">
-          <div className="logo-title">Arabica</div>
+          <div className="logo-title">BrewFlow</div>
           <div className="logo-tagline">All you need is love and coffee</div>
         </Link>
 

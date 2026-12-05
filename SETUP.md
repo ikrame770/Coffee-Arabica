@@ -1,6 +1,6 @@
-# ⚙️ Coffee Shop Management System – Setup Guide
+# ⚙️ BrewFlow – Setup Guide
 
-This guide explains how to install the required tools, configure the database, prepare environment variables and run the Coffee Shop Management System locally.
+This guide explains how to install the required tools, configure the database, prepare environment variables and run BrewFlow locally.
 
 Follow the steps in order.
 
@@ -344,4 +344,4 @@ Then run:
 
 ---
 
-**Enjoy using Coffee Shop Management System! ☕**
+**Enjoy using BrewFlow! ☕**

@@ -1,6 +1,6 @@
 # Deployment guide
 
-How to deploy Coffee-Arabica on the Azure VM. It contains no real secrets: never commit them.
+How to deploy BrewFlow on the Azure VM. It contains no real secrets: never commit them.
 
 ## Automatic deployment (CD)
 

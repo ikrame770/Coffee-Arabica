@@ -1,6 +1,6 @@
 # Terraform – Azure infrastructure
 
-Provisions the Azure resources for the Coffee Arabica app (free-tier friendly):
+Provisions the Azure resources for the BrewFlow app (free-tier friendly):
 
 - Resource group, virtual network and subnet
 - Static public IP
