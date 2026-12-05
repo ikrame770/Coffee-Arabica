@@ -13,11 +13,11 @@ This document lists the secrets and settings needed to build and deploy Coffee-A
 
 | Name | Purpose | Owner | Status |
 |---|---|---|---|
-| `VM_HOST` | Public IP address of the Azure VM | ikrame | Planned |
-| `VM_USER` | Linux user the pipeline logs in as | ikrame | Planned |
-| `VM_SSH_KEY` | Private SSH key used only for deployment | ikrame | Planned |
+| `VM_HOST` | Public IP address of the Azure VM | ikrame | In use |
+| `VM_USER` | Linux user the pipeline logs in as | ikrame | In use |
+| `VM_SSH_KEY` | Private SSH key used only for deployment | ikrame | In use |
 
-These names are proposed. CAD213-43 may add more, depending on how GitHub is allowed to reach the VM.
+GitHub connects to the VM over SSH with a key used only for deployment (CAD213-43).
 
 ## App settings in the VM's .env file
 
