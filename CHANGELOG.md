@@ -8,9 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Terraform scripts (`infra/terraform/`) provisioning an Azure free-tier VM (Ubuntu 24.04 with Docker), network security group, virtual network, subnet and static public IP. Validated with `terraform validate` and `terraform plan`; not applied yet.
+- Terraform scripts (`infra/terraform/`) provisioning an Azure free-tier VM (Ubuntu 24.04 with Docker), network security group, virtual network, subnet and static public IP. Validated with `terraform validate` and `terraform plan`.
 - `docs/AZURE_ACCOUNT_SETUP.md`: Azure account and tooling steps required before the first `terraform apply`.
 - `docs/ARCHITECTURE.md`: Azure architecture diagram (Mermaid), services used, containers and NSG rules.
+- `docs/DEPLOYMENT.md`: deployment guide with the manual deployment steps.
 - Terraform ignore rules in `.gitignore` (state files, `*.tfvars`, `.terraform/`, plan files).
 - Frontend Jest tests for the cart and checkout flow (`frontend/src/pages/Menu.test.js`): product loading, category filters, cart quantities and total, and order submission.
 - Test helper `frontend/src/testUtils.js` that mocks the backend API (`fetch`) in tests.
