@@ -4,6 +4,7 @@ target/
 .env
 # Terraform
 infra/terraform/.terraform/
+infra/monitoring/.terraform/
 *.tfstate
 *.tfstate.*
 *.tfvars

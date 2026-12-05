@@ -31,6 +31,8 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME:?Configure ADMIN_USERNAME dans .env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Configure ADMIN_PASSWORD dans .env}
       ADMIN_EMAIL: ${ADMIN_EMAIL:?Configure ADMIN_EMAIL dans .env}
+      APPLICATIONINSIGHTS_CONNECTION_STRING: ${APPLICATIONINSIGHTS_CONNECTION_STRING:-}
+      APPLICATIONINSIGHTS_ROLE_NAME: brewflow-backend
     depends_on:
       db:
         condition: service_healthy
