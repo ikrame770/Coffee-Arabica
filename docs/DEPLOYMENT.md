@@ -149,6 +149,10 @@ If `docker-compose.prod.yml` changed, copy it again first (step 2).
 
 To run a specific version, add `IMAGE_TAG=sha-<full commit SHA>` to `.env`, then run the two commands above.
 
+## Monitoring
+
+See the [monitoring guide](MONITORING.md).
+
 ## Roll back
 
 There is no automatic rollback. To return to an earlier version, on the VM add this line to `.env`, using the full SHA of a commit on `main` whose images were published:
