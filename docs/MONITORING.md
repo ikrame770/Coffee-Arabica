@@ -28,7 +28,7 @@ Wrong passwords and unauthorized calls also count as failed requests.
 - The VM itself (disk, total CPU and memory)
 - The MySQL server (only the backend's queries are seen)
 - Site availability: if the app or VM is down, no alert is sent
-- There is no custom dashboard
+- The workbook below is created by hand, not by Terraform
 
 ## Set up
 
@@ -91,6 +91,68 @@ requests
 | where timestamp > ago(30m)
 | summarize total = count(), failed = countif(success == false), avg_ms = avg(duration) by name
 ```
+
+## Generate test traffic
+
+With the app running locally, this sends 200 requests. The `/api/users` calls fail with 401 on purpose.
+
+```powershell
+1..50 | ForEach-Object { curl.exe -s -o NUL http://localhost:3000/; curl.exe -s -o NUL http://localhost:3000/api/products; curl.exe -s -o NUL http://localhost:8081/api/products; curl.exe -s -o NUL http://localhost:8081/api/users; Start-Sleep -Milliseconds 300 }
+```
+
+Only calls that reach the backend are recorded. Wait 3 to 5 minutes before checking.
+
+## Create a workbook
+
+A workbook is a custom report with charts and tables.
+
+1. In the [Azure portal](https://portal.azure.com), open `appi-brewflow`.
+2. Under **Monitoring**, open **Workbooks**, then click **+ New**.
+3. Click **Add**, **Add query**, paste a query below and click **Run Query**.
+4. Click **Done Editing**. Repeat for each query.
+5. Save it as `BrewFlow overview` in `rg-brewflow-monitoring`.
+
+Requests over time, successful and failed:
+
+```kusto
+requests
+| summarize count() by bin(timestamp, 5m), tostring(success)
+| render timechart
+```
+
+Average response time per route:
+
+```kusto
+requests
+| summarize avg_ms = avg(duration) by name
+| order by avg_ms desc
+```
+
+Slowest database calls:
+
+```kusto
+dependencies
+| summarize calls = count(), avg_ms = avg(duration) by name
+| top 10 by avg_ms
+```
+
+## If you see no data
+
+Set the time range to **Last hour**, then check:
+
+```powershell
+docker compose ps
+```
+
+```powershell
+docker compose exec backend sh -c 'if [ -n "$APPLICATIONINSIGHTS_CONNECTION_STRING" ]; then echo True; else echo False; fi'
+```
+
+```powershell
+docker compose logs backend | Select-String applicationinsights
+```
+
+If the second command prints `False`, check the line in the root `.env`, then run `docker compose up -d --build`.
 
 ## Enable on the VM
 
