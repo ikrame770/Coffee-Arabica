@@ -8,9 +8,9 @@ function About() {
       </div>
 
       <div className="card">
-        <h2 className="info-title">Bienvenue chez Arabica Love  Café</h2>
+        <h2 className="info-title">Bienvenue chez BrewFlow</h2>
         <p className="info-text">
-          Arabica & Love Café est un lieu chaleureux où l'amour du café et des douceurs se rencontre.
+          BrewFlow est un lieu chaleureux où l'amour du café et des douceurs se rencontre.
           Nous sommes passionnés par l'art du café et nous nous efforçons de créer une expérience unique
           pour chacun de nos clients.
         </p>
@@ -46,7 +46,7 @@ function About() {
       <div className="card">
         <h3 className="info-title">❤️ Notre Histoire</h3>
         <p className="info-text">
-          Fondé en 2020, Arabica & Love Café est né de la passion pour le café de qualité et
+          Fondé en 2020, BrewFlow est né de la passion pour le café de qualité et
           l'accueil chaleureux. Notre équipe s'engage à vous offrir les meilleurs cafés, crêpes
           et gâteaux dans une ambiance conviviale.
         </p>

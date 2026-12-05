@@ -1,10 +1,10 @@
-# ☕ Coffee Shop Management System
+# ☕ BrewFlow
 
 A full-stack web application designed to manage coffee shop operations. It allows customers to browse products and place orders, while administrators can manage products and monitor customer orders through a dedicated dashboard.
 
 ## 🚀 Project Overview
 
-Coffee Shop Management System is a web application developed using React.js and Spring Boot.
+BrewFlow is a web application developed using React.js and Spring Boot.
 
 The project follows a frontend/backend architecture. The frontend communicates with the backend through REST APIs, while the backend handles business logic and database operations using MySQL.
 
@@ -365,7 +365,7 @@ Each test prepares its required data and cleans up existing orders before produc
 
 ## CI/CD Pipeline
 
-The Coffee-Arabica project uses **GitHub Actions** to automate continuous integration, security scanning, Docker image building, and publishing.
+The BrewFlow project uses **GitHub Actions** to automate continuous integration, security scanning, Docker image building, and publishing.
 
 ### Pipeline Overview
 

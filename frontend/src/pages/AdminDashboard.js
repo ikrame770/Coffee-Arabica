@@ -32,7 +32,7 @@ function AdminDashboard() {
 
   // ... exportCSV, statusData et le JSX : inchangés
   const exportCSV = () => {
-    const csv = "Statistiques Coffee Shop\n\n" +
+    const csv = "Statistiques BrewFlow\n\n" +
       `Total Commandes,${stats.totalOrders || 0}\n` +
       `Chiffre d'Affaires Total,${stats.totalRevenue || 0} MAD\n` +
       `Ventes Aujourd'hui,${stats.todayRevenue || 0} MAD\n` +
