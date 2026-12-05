@@ -33,7 +33,7 @@ variable "ssh_public_key" {
 }
 
 variable "ssh_allowed_cidr" {
-  description = "CIDR allowed to SSH (your public IP, e.g. 1.2.3.4/32). Avoid 0.0.0.0/0."
+  description = "Source allowed to SSH: \"*\" (anywhere, key-only login; password login is disabled on the VM) or a CIDR such as 1.2.3.4/32 to restrict it to one IP."
   type        = string
 }
 

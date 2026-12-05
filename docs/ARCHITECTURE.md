@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     user([Browser / customer]) -->|HTTP :3000| pip
-    dev([Developer]) -->|SSH :22, own IP only| pip
+    dev([Developer]) -->|SSH :22, key only| pip
 
     subgraph azure[Azure subscription]
         subgraph rg[Resource group rg-coffee-arabica]
@@ -33,7 +33,7 @@ flowchart LR
     vm --- disk
 ```
 
-Provisioned by Terraform (`infra/terraform/`). On the VM, the containers will be started with Docker Compose from `docker-compose.prod.yml`, which downloads the images from Docker Hub (`docker-compose.yml` is for local development). With the production file, only port 3000 is published. The backend (8081) and MySQL (3306) are reachable only from the other containers, and the Azure firewall allows only SSH (22) and the website (3000).
+Provisioned by Terraform (`infra/terraform/`). On the VM, the containers will be started with Docker Compose from `docker-compose.prod.yml`, which downloads the images from Docker Hub (`docker-compose.yml` is for local development). With the production file, only port 3000 is published. The backend (8081) and MySQL (3306) are reachable only from the other containers, and the Azure firewall allows only SSH (22, key-only login from any address) and the website (3000).
 
 ## Azure services used
 
@@ -43,7 +43,7 @@ Provisioned by Terraform (`infra/terraform/`). On the VM, the containers will be
 | Virtual network | `vnet-coffee-arabica` | Private network `10.0.0.0/16` | No cost |
 | Subnet | `snet-coffee-arabica` | `10.0.1.0/24` where the VM connects | No cost |
 | Public IP (Standard, static) | `pip-coffee-arabica` | Fixed internet address | Check free allowance |
-| Network security group | `nsg-coffee-arabica` | Firewall: SSH from one IP, port 3000 | No cost |
+| Network security group | `nsg-coffee-arabica` | Firewall: SSH (key only), port 3000 | No cost |
 | Network interface | `nic-coffee-arabica` | Connects the VM to subnet and public IP | No cost |
 | Linux VM `Standard_B1s` | `vm-coffee-arabica` | Runs Docker and the three containers | 750 h/month, 12 months |
 | Managed disk (Premium SSD 64 GB) | OS disk | System disk | 2 disks, 12 months |
@@ -60,7 +60,7 @@ Provisioned by Terraform (`infra/terraform/`). On the VM, the containers will be
 
 | Priority | Name | Port | Source |
 | --- | --- | --- | --- |
-| 100 | allow-ssh | 22 | Your IP (`ssh_allowed_cidr`) |
+| 100 | allow-ssh | 22 | `ssh_allowed_cidr` (any address by default, key-only login) |
 | 110 | allow-frontend | 3000 | Internet |
 
 All other inbound traffic is denied by default.

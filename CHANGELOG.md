@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The menu page now uses the same API address setting as the rest of the app.
 - Nginx now keeps the port number in the `Host` header it forwards to the backend.
 - Terraform no longer opens port 8081 in the network security group and no longer outputs a backend URL. The backend is reached through the frontend's `/api` proxy, so only SSH (22) and the website (3000) are open.
+- SSH is now allowed from any address by default (`ssh_allowed_cidr = "*"`). Password login stays disabled on the VM, so only SSH keys work. The value can still be set to one IP to restrict access.
 
 ## [1.1.0] - 2026-11-02
 
