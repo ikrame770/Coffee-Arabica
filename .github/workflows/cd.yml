@@ -1,0 +1,75 @@
+name: CD pipeline
+
+# Deploys to the Azure VM after the CI pipeline has succeeded on main.
+on:
+  workflow_run:
+    workflows: ["CI pipeline"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One deployment at a time
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Azure VM
+    runs-on: ubuntu-latest
+    # Only for successful pushes to main (those are the runs that publish images)
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+
+    env:
+      VM_HOST: ${{ secrets.VM_HOST }}
+      VM_USER: ${{ secrets.VM_USER }}
+      IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha }}
+
+    steps:
+      - name: checkout the deployed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: configure SSH
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          # tr removes Windows line endings, which break SSH keys
+          printf '%s\n' "$VM_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$VM_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+
+      - name: copy the Compose file
+        run: scp -i ~/.ssh/deploy_key docker-compose.prod.yml "$VM_USER@$VM_HOST:~/"
+
+      - name: pull images and restart the app
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" "
+            set -e
+            export IMAGE_TAG='$IMAGE_TAG'
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d
+          "
+
+      - name: check that the website and API respond
+        run: |
+          # The backend can take a few minutes to start on the small VM
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 10 "http://$VM_HOST:3000/" > /dev/null &&
+               curl -fsS --max-time 10 "http://$VM_HOST:3000/api/products" > /dev/null; then
+              echo "Deployment is up"
+              exit 0
+            fi
+            echo "Not ready yet (attempt $attempt/30)"
+            sleep 10
+          done
+          echo "The app did not respond in time"
+          exit 1

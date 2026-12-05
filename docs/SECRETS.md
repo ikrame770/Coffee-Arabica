@@ -16,6 +16,7 @@ This document lists the secrets and settings needed to build and deploy Coffee-A
 | `VM_HOST` | Public IP address of the Azure VM | ikrame | In use |
 | `VM_USER` | Linux user the pipeline logs in as | ikrame | In use |
 | `VM_SSH_KEY` | Private SSH key used only for deployment | ikrame | In use |
+| `VM_KNOWN_HOSTS` | SSH host key of the VM, so the pipeline only connects to the real server | ikrame | In use |
 
 GitHub connects to the VM over SSH with a key used only for deployment (CAD213-43).
 

@@ -65,6 +65,6 @@ Provisioned by Terraform (`infra/terraform/`). On the VM, the containers will be
 
 All other inbound traffic is denied by default.
 
-## Planned (not built yet)
+## Deployment
 
-- GitHub Actions pipeline deploying to the VM over SSH (secrets structure: task CAD213-36).
+The GitHub Actions CD pipeline (`.github/workflows/cd.yml`) deploys to the VM over SSH after CI succeeds on `main` (secrets: [SECRETS.md](SECRETS.md)).
