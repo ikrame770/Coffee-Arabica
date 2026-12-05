@@ -1,6 +1,23 @@
 # Deployment guide
 
-How to deploy Coffee-Arabica on the Azure VM. This guide covers the manual deployment. It contains no real secrets: never commit them.
+How to deploy Coffee-Arabica on the Azure VM. It contains no real secrets: never commit them.
+
+## Automatic deployment (CD)
+
+`.github/workflows/cd.yml` runs after the CI pipeline succeeds on `main`. It copies `docker-compose.prod.yml` to the VM, starts the images tagged with that commit and checks that the website and API respond.
+
+It needs:
+
+- the VM running, with its `.env` file already created (manual steps 1 to 4 below)
+- the GitHub secrets `VM_HOST`, `VM_USER`, `VM_SSH_KEY` and `VM_KNOWN_HOSTS` (see [SECRETS.md](SECRETS.md))
+
+Get the value of `VM_KNOWN_HOSTS` from a computer that has already connected to the VM:
+
+```powershell
+ssh-keygen -F <IP> | Set-Clipboard
+```
+
+If the VM is recreated, add the deployment public key to it again and update `VM_HOST` and `VM_KNOWN_HOSTS`.
 
 ## Manual deployment
 
