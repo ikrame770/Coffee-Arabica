@@ -13,12 +13,26 @@ This document lists the secrets and settings needed to build and deploy BrewFlow
 
 | Name | Purpose | Owner | Status |
 |---|---|---|---|
-| `VM_HOST` | Public IP address of the Azure VM | ikrame | In use |
 | `VM_USER` | Linux user the pipeline logs in as | ikrame | In use |
 | `VM_SSH_KEY` | Private SSH key used only for deployment | ikrame | In use |
 | `VM_KNOWN_HOSTS` | SSH host key of the VM, so the pipeline only connects to the real server | ikrame | In use |
 
-GitHub connects to the VM over SSH with a key used only for deployment (CAD213-43).
+GitHub connects to the VM over SSH with a key used only for deployment (CAD213-43). The VM's IP address is no longer a secret: the pipeline reads it from Terraform.
+
+## GitHub Actions settings: Terraform (CD)
+
+See [TERRAFORM_CI.md](TERRAFORM_CI.md) for how to create and fill these.
+
+| Name | Type | Purpose |
+|---|---|---|
+| `AZURE_CLIENT_SECRET` | Secret | Password of the service principal GitHub uses to log in to Azure |
+| `AZURE_CLIENT_ID` | Variable | Service principal ID |
+| `AZURE_TENANT_ID` | Variable | Azure tenant ID |
+| `AZURE_SUBSCRIPTION_ID` | Variable | Azure subscription ID |
+| `TFSTATE_STORAGE_ACCOUNT` | Variable | Storage account that holds the Terraform state |
+| `SSH_PUBLIC_KEY` | Variable | Public key installed on the VM (public, not a secret) |
+| `SSH_ALLOWED_CIDR` | Variable | Who may SSH to the VM (`*`, key-only login) |
+| `ALERT_EMAIL` | Variable | Receives the monitoring alerts |
 
 ## App settings in the VM's .env file
 
