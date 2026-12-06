@@ -29,6 +29,10 @@ It creates the storage account for the state and a service principal (the Azure 
 | Variable | `SSH_PUBLIC_KEY` | Content of the deployment **public** key (`.pub` file) |
 | Variable | `SSH_ALLOWED_CIDR` | `*` (GitHub runners have no fixed IP) |
 | Variable | `ALERT_EMAIL` | Address that receives the alerts |
+| Variable (optional) | `VM_LOCATION` | Region of the VM. Defaults to `swedencentral` if not set |
+| Variable (optional) | `VM_SIZE` | Size of the VM. Defaults to `Standard_D2ls_v5` if not set |
+
+`terraform.tfvars` is git-ignored, so GitHub never sees it. Every value you set there that differs from the default in `variables.tf` must also exist as a GitHub variable (or a fallback in `cd.yml`), otherwise the plan will want to change or recreate the resource.
 
 `VM_USER`, `VM_SSH_KEY` and `VM_KNOWN_HOSTS` stay as they are. `VM_HOST` can be deleted.
 

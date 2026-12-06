@@ -72,6 +72,11 @@ jobs:
 
       - name: Terraform apply (VM and network)
         if: steps.changes.outputs.infra == 'true'
+        env:
+          # Only for the VM: infra/monitoring also has a "location" variable
+          # and keeps its own default. The fallbacks match the current VM.
+          TF_VAR_location: ${{ vars.VM_LOCATION || 'swedencentral' }}
+          TF_VAR_vm_size: ${{ vars.VM_SIZE || 'Standard_D2ls_v5' }}
         run: |
           terraform -chdir=infra/terraform validate
           terraform -chdir=infra/terraform apply -input=false -auto-approve
