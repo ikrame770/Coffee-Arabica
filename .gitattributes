@@ -1,0 +1,2 @@
+# Terraform reads these files byte for byte: keep LF so Windows and CI agree
+infra/** text eol=lf

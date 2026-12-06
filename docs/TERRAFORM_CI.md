@@ -70,5 +70,7 @@ terraform -chdir=infra/terraform init -backend-config="storage_account_name=<TFS
 - The check compares the pushed commit with its first parent. This is right for merged pull requests. If you push several plain commits to `main` at once, only the last commit is checked.
 - If you change something in Azure by hand or need to force an apply, run `terraform apply` on your computer (see above).
 - If Terraform recreates the VM, its SSH host key changes and the `VM_KNOWN_HOSTS` secret must be updated, otherwise the deploy fails on the SSH check.
+  Get the new value with `ssh-keyscan -t ed25519 <VM IP>` and paste the output into the secret. A recreated VM also loses everything stored on it, such as the MySQL data.
+- `cloud-init.yaml` changes are ignored on an existing VM (`ignore_changes = [custom_data]`). To apply one, replace the VM on purpose: `terraform apply -replace=azurerm_linux_virtual_machine.vm`.
 - The service principal has the Contributor role on the subscription. Delete it with `az ad sp delete` when the project ends.
 - The state container may hold sensitive values (such as the Application Insights connection string). Do not share access to it.

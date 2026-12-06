@@ -127,11 +127,11 @@ jobs:
         run: |
           # A VM that was just created needs a few minutes to finish its setup
           for attempt in $(seq 1 30); do
-            if ssh -i ~/.ssh/deploy_key -o ConnectTimeout=10 "$VM_USER@$VM_HOST" "docker compose version" > /dev/null 2>&1; then
+            if out=$(ssh -i ~/.ssh/deploy_key -o ConnectTimeout=10 "$VM_USER@$VM_HOST" "docker compose version" 2>&1); then
               echo "VM is ready"
               exit 0
             fi
-            echo "VM not ready yet (attempt $attempt/30)"
+            echo "VM not ready yet (attempt $attempt/30): $(echo "$out" | tail -n 1)"
             sleep 10
           done
           echo "The VM did not become ready in time"
