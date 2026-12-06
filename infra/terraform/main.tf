@@ -115,4 +115,10 @@ resource "azurerm_linux_virtual_machine" "vm" {
   custom_data = base64encode(templatefile("${path.module}/cloud-init.yaml", {
     admin_username = var.admin_username
   }))
+
+  # cloud-init only runs on the first boot. Ignoring later changes means that
+  # editing cloud-init.yaml (or its line endings) never replaces a running VM.
+  lifecycle {
+    ignore_changes = [custom_data]
+  }
 }
