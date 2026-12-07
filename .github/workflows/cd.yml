@@ -101,6 +101,10 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository
 
+    # The version that was running before this deployment, for the rollback job
+    outputs:
+      previous_tag: ${{ steps.previous.outputs.tag }}
+
     env:
       VM_HOST: ${{ needs.terraform.outputs.vm_host }}
       VM_USER: ${{ secrets.VM_USER }}
@@ -137,6 +141,23 @@ jobs:
           echo "The VM did not become ready in time"
           exit 1
 
+      - name: remember the version running now (for the rollback)
+        id: previous
+        run: |
+          # ~/deployed_tag holds the last version that passed the check below.
+          # Before the first such deployment it does not exist yet: then use the
+          # tag of the backend container that is running.
+          # The current Compose file is kept too, so the rollback starts the old
+          # version with the file it was deployed with.
+          out=$(ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" "
+            if [ -f docker-compose.prod.yml ]; then cp docker-compose.prod.yml docker-compose.prod.previous.yml; fi
+            cat deployed_tag 2>/dev/null || docker inspect --format '{{.Config.Image}}' coffee-backend 2>/dev/null || true
+          ")
+          # Keep only a valid tag (sha-<hex>), so nothing else reaches a shell command later
+          tag=$(printf '%s' "$out" | tr -d '\r' | grep -oE 'sha-[0-9a-f]+' | tail -n 1 || true)
+          echo "Version running before this deployment: ${tag:-none}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
       - name: copy the Compose file
         run: scp -i ~/.ssh/deploy_key docker-compose.prod.yml "$VM_USER@$VM_HOST:~/"
 
@@ -162,4 +183,61 @@ jobs:
             sleep 10
           done
           echo "The app did not respond in time"
+          exit 1
+
+      - name: save this version as the last working one
+        run: ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" "echo '$IMAGE_TAG' > deployed_tag"
+
+  rollback:
+    name: Roll back to the previous version
+    runs-on: ubuntu-latest
+    needs: [terraform, deploy]
+    # Only when the deployment or its check failed, and there is an older,
+    # different version to go back to. The run stays red, so the team still
+    # sees that the new version is broken.
+    if: >-
+      failure() &&
+      needs.deploy.result == 'failure' &&
+      needs.deploy.outputs.previous_tag != '' &&
+      needs.deploy.outputs.previous_tag != format('sha-{0}', github.event.workflow_run.head_sha)
+
+    env:
+      VM_HOST: ${{ needs.terraform.outputs.vm_host }}
+      VM_USER: ${{ secrets.VM_USER }}
+      PREVIOUS_TAG: ${{ needs.deploy.outputs.previous_tag }}
+
+    steps:
+      - name: configure SSH
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$VM_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+
+      - name: start the previous version again
+        run: |
+          echo "Rolling back to $PREVIOUS_TAG"
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" "
+            set -e
+            if [ -f docker-compose.prod.previous.yml ]; then cp docker-compose.prod.previous.yml docker-compose.prod.yml; fi
+            export IMAGE_TAG='$PREVIOUS_TAG'
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d
+          "
+
+      - name: check that the previous version responds
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 10 "http://$VM_HOST:3000/" > /dev/null &&
+               curl -fsS --max-time 10 "http://$VM_HOST:3000/api/products" > /dev/null; then
+              echo "Rollback done: $PREVIOUS_TAG is running"
+              exit 0
+            fi
+            echo "Not ready yet (attempt $attempt/30)"
+            sleep 10
+          done
+          echo "The previous version did not respond either"
           exit 1

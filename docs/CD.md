@@ -62,8 +62,23 @@ It starts only when the CI pipeline succeeds for a push to `main`. Pull requests
 3. Copies `docker-compose.prod.yml` to the VM.
 4. Pulls the images tagged `sha-<commit>` and restarts the containers that changed.
 5. Requests the website and `/api/products`, retrying for several minutes. The run fails if they do not respond.
+6. Saves the deployed tag in `~/deployed_tag` on the VM: this is the last version that passed the check.
 
-Only one deployment runs at a time. The app passwords stay in the `.env` file on the VM, and the database stays in its Docker volume.
+Only one deployment runs at a time.
+
+## Automatic rollback
+
+Before deploying, the pipeline reads which version is running: the tag in `~/deployed_tag`, or, before the first deployment that writes this file, the tag of the running `coffee-backend` container. It also keeps a copy of the current Compose file as `~/docker-compose.prod.previous.yml`.
+
+If the deployment or the website/API check fails, the **Roll back to the previous version** job:
+
+1. puts the previous Compose file back,
+2. starts the previous images with `IMAGE_TAG=<previous tag>`,
+3. checks again that the website and `/api/products` respond.
+
+The run stays red even when the rollback works, so the broken version is still visible. `~/deployed_tag` is not changed, so it still names the working version.
+
+The rollback does not run when there is no earlier version (first deployment), when the deploy failed before it could read the running version (for example the VM is off), or when Terraform failed (then nothing was deployed). It does not undo database changes. The app passwords stay in the `.env` file on the VM, and the database stays in its Docker volume.
 
 ## Check a deployment
 
@@ -72,6 +87,6 @@ In the GitHub **Actions** tab, open **CD pipeline**. A green check means the dep
 ## Limits
 
 - The VM must be running, otherwise the deployment fails.
-- There is no automatic rollback. To go back, set `IMAGE_TAG` to an earlier version ([DEPLOYMENT.md](DEPLOYMENT.md#update-to-a-new-version)). The next deployment replaces it.
+- The automatic rollback only goes back one version, to the last one that passed the check. To go back further, set `IMAGE_TAG` to an earlier version by hand ([DEPLOYMENT.md](DEPLOYMENT.md#update-to-a-new-version)). The next deployment replaces it.
 - The website uses plain HTTP.
 - If the VM is recreated, add the deployment key again and update `VM_HOST` and `VM_KNOWN_HOSTS`.
