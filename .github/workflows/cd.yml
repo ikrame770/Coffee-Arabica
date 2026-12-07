@@ -49,17 +49,20 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 2
 
-      - name: check if the push changed infra/
+      - name: check which Terraform folders the push changed
         id: changes
         run: |
-          # Compares the deployed commit with its first parent (the previous main)
-          if git diff --name-only HEAD^1 HEAD -- infra/ | grep -q .; then
-            echo "infra/ changed: Terraform will apply"
-            echo "infra=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "infra/ did not change: Terraform apply skipped"
-            echo "infra=false" >> "$GITHUB_OUTPUT"
-          fi
+          # Compares the deployed commit with its first parent (the previous main).
+          # Each folder has its own state, so each one is applied only when it changed.
+          for folder in terraform monitoring; do
+            if git diff --name-only HEAD^1 HEAD -- "infra/$folder/" | grep -q .; then
+              echo "infra/$folder changed: Terraform will apply it"
+              echo "$folder=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "infra/$folder did not change: apply skipped"
+              echo "$folder=false" >> "$GITHUB_OUTPUT"
+            fi
+          done
 
       - name: install Terraform
         uses: hashicorp/setup-terraform@v3
@@ -70,8 +73,9 @@ jobs:
         run: |
           terraform -chdir=infra/terraform init -input=false             -backend-config="storage_account_name=$TFSTATE_STORAGE_ACCOUNT"
 
+      # When both changed, the VM is applied first: monitoring reads the VM
       - name: Terraform apply (VM and network)
-        if: steps.changes.outputs.infra == 'true'
+        if: steps.changes.outputs.terraform == 'true'
         env:
           # Only for the VM: infra/monitoring also has a "location" variable
           # and keeps its own default. The fallbacks match the current VM.
@@ -82,7 +86,7 @@ jobs:
           terraform -chdir=infra/terraform apply -input=false -auto-approve
 
       - name: Terraform apply (monitoring)
-        if: steps.changes.outputs.infra == 'true'
+        if: steps.changes.outputs.monitoring == 'true'
         run: |
           terraform -chdir=infra/monitoring init -input=false             -backend-config="storage_account_name=$TFSTATE_STORAGE_ACCOUNT"
           terraform -chdir=infra/monitoring validate
@@ -92,14 +96,46 @@ jobs:
         id: vm
         run: echo "vm_host=$(terraform -chdir=infra/terraform output -raw public_ip)" >> "$GITHUB_OUTPUT"
 
-  deploy:
-    name: Deploy to Azure VM
+  images:
+    name: Check the Docker images were published
     runs-on: ubuntu-latest
-    needs: terraform
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository
+    permissions:
+      actions: read
+
+    outputs:
+      published: ${{ steps.check.outputs.published }}
+
+    steps:
+      - name: read the result of the "Publish Docker images" job in CI
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID/jobs" \
+            --jq '.jobs[] | select(.name == "Publish Docker images") | .conclusion' | head -n 1)
+          echo "Publish Docker images: ${conclusion:-not found}"
+          if [ "$conclusion" = "success" ]; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "The images were not published: the app will not be redeployed"
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: Deploy to Azure VM
+    runs-on: ubuntu-latest
+    needs: [terraform, images]
+    # Only when CI published the images of this commit to Docker Hub
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      needs.images.outputs.published == 'true'
 
     # The version that was running before this deployment, for the rollback job
     outputs:

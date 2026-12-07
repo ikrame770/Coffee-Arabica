@@ -13,21 +13,39 @@ BrewFlow uses Azure Monitor. The backend sends its data to Application Insights,
 | Application logs | Backend log messages (INFO and higher) | Logs | `traces` |
 | Java process | CPU and memory | Metrics, Logs | `performanceCounters`, `customMetrics` |
 | Live activity | Requests and errors in near real time | Live metrics | not stored |
+| Site availability | `/api/products` called from Amsterdam, Dublin and Paris every 5 minutes | Availability | `availabilityResults` |
+| VM CPU | Total CPU of the VM, measured by Azure | VM > Metrics | (platform metric) |
+| VM CPU, memory, disk | Read inside the VM every minute by the Azure Monitor Agent | Log Analytics `log-brewflow` > Logs | `Perf` |
 
-## Alert
+## Alerts
 
 | Alert | Condition | Action |
 | --- | --- | --- |
 | `alert-brewflow-failed-requests` | More than 5 failed requests in 5 minutes | Email to `alert_email` |
+| `alert-brewflow-site-down` | The availability test fails from at least 2 of the 3 locations | Email to `alert_email` |
+| `alert-brewflow-vm-cpu` | VM CPU above 80% on average for 15 minutes | Email to `alert_email` |
+| `alert-brewflow-vm-disk` | The VM disk (`/`) is more than 85% full | Email to `alert_email` |
 
 Wrong passwords and unauthorized calls also count as failed requests.
+
+The availability test works even when the app or the whole VM is down: Azure calls the site from outside, so it does not depend on the agent.
+
+The VM's disk usage can only be read from inside the VM, so `infra/monitoring` installs the Azure Monitor Agent extension on the VM and a data collection rule (`dcr-brewflow-vm`) that sends CPU, memory and disk to `log-brewflow`. The agent signs in with the VM's managed identity, set in `infra/terraform` (an in-place change, the VM is not recreated). Apply `infra/terraform` before `infra/monitoring`; the CD pipeline already does them in this order.
+
+Query the VM data under **Logs**:
+
+```kusto
+Perf
+| where TimeGenerated > ago(1h)
+| where CounterName in ("% Processor Time", "% Used Memory", "% Used Space")
+| summarize avg(CounterValue) by CounterName, InstanceName, bin(TimeGenerated, 5m)
+| render timechart
+```
 
 ## Not monitored yet
 
 - The frontend (pages and browser errors)
-- The VM itself (disk, total CPU and memory)
 - The MySQL server (only the backend's queries are seen)
-- Site availability: if the app or VM is down, no alert is sent
 - The workbook below is created by hand, not by Terraform
 
 ## Set up
@@ -164,7 +182,7 @@ docker compose -f docker-compose.prod.yml up -d
 
 ## Costs and removal
 
-Data beyond the free allowance is billed, and the alert may have a small charge. The workspace stops accepting data after 0.15 GB in a day, and keeps data for 30 days.
+Data beyond the free allowance is billed, and the alerts may have a small charge. The availability test is billed per run (3 locations every 5 minutes, a few euros a month), and the disk alert is a log alert, also billed monthly. The workspace stops accepting data after 0.15 GB in a day, and keeps data for 30 days.
 
 To turn monitoring off, remove the line from `.env` and restart the app. To delete the Azure resources:
 

@@ -55,7 +55,7 @@ flowchart LR
     cd --> check[Check website and API]
 ```
 
-It starts only when the CI pipeline succeeds for a push to `main`. Pull requests are not deployed. Then it:
+It starts only when the CI pipeline succeeds for a push to `main`. Pull requests are not deployed. The app is deployed only if the CI job **Publish Docker images** succeeded: the `images` job reads that job's result through the GitHub API, and the deploy is skipped otherwise. Then it:
 
 1. Checks out the commit that CI built.
 2. Sets up SSH with the deployment key and the VM's host key.
